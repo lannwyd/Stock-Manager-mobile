@@ -1,11 +1,12 @@
 import DropdownComponent from '@/components/shared/dropdowncomp';
 import { useWarehouseContext } from '@/context/warehouseContext';
 import { useHistory } from '@/hooks/useHistory';
+import { resolveSectionColor } from '@/lib/sectionColors';
 import { Link } from 'expo-router';
 import LottieView from 'lottie-react-native';
 import { ChevronLeft, ChevronRight, Dot, Layers, MapPin, Package, Search, X } from 'lucide-react-native';
 import { useCallback, useMemo, useState } from 'react';
-import { FlatList, Pressable, Text, TextInput, View } from 'react-native';
+import { FlatList, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 export default function Home() {
@@ -44,63 +45,66 @@ export default function Home() {
     );
   }, [allBatches, search]);
 
-
   function SearchResultRow({ item, sections, warehouseName }: { item: any; sections: any[]; warehouseName?: string }) {
     const section = sections.find((s) => s.id === item.sectionId);
     const floor = section?.floors.find((f: any) => f.id === item.floorId);
 
     return (
       <Link href={`/sections/${item.sectionId}/${item.floorId}/${item.id}`} asChild>
-        
-        <Pressable className=" flex-row items-center justify-between bg-white rounded-xl border border-slate-200 p-4 ">
-          <View className="flex flex-row  w-[30%] items-center gap-2">
+        <Pressable style={styles.searchResultRow}>
+          <View style={styles.searchResultQtyCol}>
             <ChevronRight size={20} color="#4338ca" />
-            <Text className="flex-1 text-slate-600 text-left">{item.quantity} دواء</Text>
+            <Text style={styles.searchResultQtyText}>{item.quantity} دواء</Text>
           </View>
-          <View className={"w-[70%] gap-1.5"}>
-            <View className={"w-full flex flex-row items-center justify-between"}>
-              <View className={"w-[50%] p-2 bg-indigo-50 rounded-lg"}>
-                <Text className="w-full text-sm text-center  text-indigo-600 ">{item.products?.dci}</Text>
+          <View style={styles.searchResultInfoCol}>
+            <View style={styles.searchResultHeaderRow}>
+              <View style={styles.dciBadge}>
+                <Text style={styles.dciBadgeText}>{item.products?.dci}</Text>
               </View>
-              <Text className="w-[45%] text-md font-medium text-right">{item.products?.name}</Text>
-
+              <Text style={styles.searchResultName}>{item.products?.name}</Text>
             </View>
             <View>
               {section && floor && (
-                <View className={"flex flex-row items-center justify-center p-1.5 gap-2 rounded-lg"}>
-
-                  <Text className=" w-full text-sm text-indigo-600 text-right ">{warehouseName} · {section.name} · {floor.name}</Text>
+                <View style={styles.locationRow}>
+                  <Text style={styles.locationText}>
+                    {warehouseName} · {section.name} · {floor.name}
+                  </Text>
                   <MapPin size={14} color="#4338ca" />
-
                 </View>
               )}
             </View>
           </View>
-
-          
         </Pressable>
       </Link>
     );
   }
 
+  if (warehousesLoading || historyLoading) {
+    return (
+      <SafeAreaView style={styles.centeredScreen}>
+        <LottieView
+          source={require('@/assets/animations/chatbot.json')}
+          autoPlay
+          loop
+          style={{ width: 200, height: 200 }}
+        />
+        <Text style={styles.loadingText}>يتم التحميل ...</Text>
+      </SafeAreaView>
+    );
+  }
 
-  if (warehousesLoading || historyLoading) return <SafeAreaView className="flex-1 items-center justify-center">
-    <LottieView
-      source={require('@/assets/animations/chatbot.json')}
-      autoPlay
-      loop
-      style={{ width: 200, height: 200 }}
-    />
-    <Text className={"font-bold text-xl"}>يتم التحميل ...</Text>
-  </SafeAreaView>;
-  if (warehousesError || historyError) return <SafeAreaView className="flex-1 items-center justify-center">
-    <LottieView
-      source={require('@/assets/animations/Error.json')}
-      autoPlay
-      loop
-      style={{ width: 200, height: 200 }}
-    />
-  </SafeAreaView>;
+  if (warehousesError || historyError) {
+    return (
+      <SafeAreaView style={styles.centeredScreen}>
+        <LottieView
+          source={require('@/assets/animations/Error.json')}
+          autoPlay
+          loop
+          style={{ width: 200, height: 200 }}
+        />
+      </SafeAreaView>
+    );
+  }
 
   const dropdownOptions = warehouses.map((w) => ({ label: w.name, value: w.id }));
   const sections = selectedWarehouse?.sections ?? [];
@@ -116,25 +120,25 @@ export default function Home() {
   const isSearching = search.trim().length > 0;
 
   return (
-    <SafeAreaView className="flex-1 bg-indigo-50">
+    <SafeAreaView style={styles.container}>
       <FlatList
-        data={isSearching ? searchResults : historyItems.slice(0,3)}
+        data={isSearching ? searchResults : historyItems.slice(0, 3)}
         keyExtractor={(item) => item.id}
-        contentContainerClassName="p-4 gap-4"
+        contentContainerStyle={styles.listContent}
         refreshing={refreshing}
         onRefresh={onRefresh}
         ListHeaderComponent={
-          <View className="gap-4">
+          <View style={styles.headerContainer}>
             <DropdownComponent
               options={dropdownOptions}
               value={selectedWarehouse?.id}
               onChange={(value: any) => setSelectedWarehouseId(value)}
             />
 
-            <View className="flex-row items-center bg-white w-full h-16 rounded-xl border border-slate-400 px-3">
+            <View style={styles.searchBar}>
               <Search size={20} color="#64748b" />
               <TextInput
-                className="flex-1 mr-2 h-full text-base text-slate-800 text-right"
+                style={styles.searchInput}
                 value={search}
                 placeholder="ابحث عن دواء أو DCI..."
                 placeholderTextColor="#888"
@@ -143,7 +147,7 @@ export default function Home() {
                 clearButtonMode="while-editing"
               />
               {search.length > 0 && (
-                <Pressable onPress={() => setsearch('')} hitSlop={10} className="p-1">
+                <Pressable onPress={() => setsearch('')} hitSlop={10} style={styles.clearBtn}>
                   <X size={24} color="#64748b" />
                 </Pressable>
               )}
@@ -151,31 +155,31 @@ export default function Home() {
 
             {!isSearching && (
               <>
-                <View className="flex-row gap-4">
-                  <View className="flex-1 bg-white rounded-xl border border-slate-200 py-4 px-6">
+                <View style={styles.statsRow}>
+                  <View style={styles.statCard}>
                     <Package size={20} color="#4338ca" />
-                    <Text className="text-2xl font-bold mt-2 text-left">{totalProducts}</Text>
-                    <Text className="text-slate-700 text-md text-left">إجمالي الادوية</Text>
+                    <Text style={styles.statValue}>{totalProducts}</Text>
+                    <Text style={styles.statLabel}>إجمالي الادوية</Text>
                   </View>
-                  <View className="flex-1 bg-white rounded-xl border border-slate-200 py-4 px-6">
+                  <View style={styles.statCard}>
                     <Layers size={20} color="#4338ca" />
-                    <Text className="text-2xl font-bold mt-2 text-left">{sections.length}</Text>
-                    <Text className="text-slate-700 text-md text-left">الأقسام</Text>
+                    <Text style={styles.statValue}>{sections.length}</Text>
+                    <Text style={styles.statLabel}>الأقسام</Text>
                   </View>
                 </View>
 
-                <View className="bg-white rounded-xl border border-slate-200 p-4 gap-3">
-                  <View className="flex-row items-center justify-between">
-                    <Text className="font-semibold text-lg">الأقسام</Text>
+                <View style={styles.sectionsCard}>
+                  <View style={styles.rowBetweenCenter}>
+                    <Text style={styles.sectionHeaderTitle}>الأقسام</Text>
                     <Link href="/sections" asChild>
-                      <Pressable className="flex-row items-center">
-                        <Text className="text-indigo-700 font-medium ml-1">عرض الكل</Text>
+                      <Pressable style={styles.rowCenter}>
+                        <Text style={styles.viewAllText}>عرض الكل</Text>
                         <ChevronLeft size={16} color="#4338ca" />
                       </Pressable>
                     </Link>
                   </View>
 
-                  <View className="gap-3">
+                  <View style={styles.sectionsList}>
                     {sections.slice(0, 2).map((item) => {
                       const distinctProductCount = new Set(
                         (item.floors ?? []).flatMap((floor) =>
@@ -186,18 +190,21 @@ export default function Home() {
                       return (
                         <Link key={item.id} href={`/sections/${item.id}`} asChild>
                           <Pressable
-                            className={`flex flex-row items-start rounded-xl justify-between px-4 py-5 ${item.color ?? 'bg-slate-100'}`}
+                            style={StyleSheet.flatten([
+                              styles.sectionItem,
+                              { backgroundColor: resolveSectionColor(item.color) },
+                            ])}
                           >
-                            <View className="w-[90%] flex flex-row justify-between items-center gap-2">
-                              <View className="flex w-[50%] gap-2 flex-col">
-                                <Text className="text-lg font-medium text-left">{item.name}</Text>
-                                <Text className="text-sm text-slate-700 text-left">اضغط لمزيد من المعلومات</Text>
+                            <View style={styles.sectionItemMain}>
+                              <View style={styles.sectionItemTitles}>
+                                <Text style={styles.sectionItemName}>{item.name}</Text>
+                                <Text style={styles.sectionItemSubtitle}>اضغط لمزيد من المعلومات</Text>
                               </View>
-                              <View className=" flex flex-row w-[50%] items-center ">
-                                <Text className="flex-1 text-slate-600 text-right">{distinctProductCount} أدوية</Text>
+                              <View style={styles.sectionItemCountWrap}>
+                                <Text style={styles.sectionItemCount}>{distinctProductCount} أدوية</Text>
                               </View>
                             </View>
-                            <View className="w-[10%] h-full flex flex-row justify-end items-center">
+                            <View style={styles.sectionItemChevron}>
                               <ChevronLeft size={26} color="#4338ca" />
                             </View>
                           </Pressable>
@@ -206,7 +213,7 @@ export default function Home() {
                     })}
 
                     {sections.length > 2 ? (
-                      <View className="w-full flex flex-row items-center justify-center">
+                      <View style={styles.dotsRow}>
                         <Dot size={15} />
                         <Dot size={15} />
                         <Dot size={15} />
@@ -215,11 +222,11 @@ export default function Home() {
                   </View>
                 </View>
 
-                <View className="flex-row items-center justify-between mt-2 px-1">
-                  <Text className="font-semibold text-lg">السجل</Text>
-                  <Pressable className="flex-row items-center">
+                <View style={styles.historyHeaderRow}>
+                  <Text style={styles.sectionHeaderTitle}>السجل</Text>
+                  <Pressable style={styles.rowCenter}>
                     <Link href={"/sections/history"} asChild>
-                      <Text className="text-indigo-700 font-medium ml-1">عرض الكل</Text>
+                      <Text style={styles.viewAllText}>عرض الكل</Text>
                     </Link>
                     <ChevronLeft size={16} color="#4338ca" />
                   </Pressable>
@@ -228,7 +235,7 @@ export default function Home() {
             )}
 
             {isSearching && (
-              <Text className="font-semibold text-lg px-1 text-right">
+              <Text style={styles.searchResultsCount}>
                 {searchResults.length} نتائج البحث
               </Text>
             )}
@@ -236,8 +243,8 @@ export default function Home() {
         }
         ListEmptyComponent={
           isSearching ? (
-            <View className="items-center py-8">
-              <Text className="text-slate-400">لا توجد ادوية مطابقة</Text>
+            <View style={styles.emptyWrap}>
+              <Text style={styles.emptyText}>لا توجد ادوية مطابقة</Text>
             </View>
           ) : null
         }
@@ -245,22 +252,18 @@ export default function Home() {
           isSearching ? (
             <SearchResultRow item={item} sections={sections} warehouseName={selectedWarehouse?.name} />
           ) : (
-            <View className="flex flex-row justify-between bg-white px-4 py-3 rounded-xl border border-slate-200">
-              <View >
-                <Text className="flex flex-col items-center text-base font-medium text-right">
-                  {item.quantity} علب
-                </Text>
+            <View style={styles.historyRow}>
+              <View>
+                <Text style={styles.historyQty}>{item.quantity} علب</Text>
               </View>
               <View>
-                <Text className="text-base font-medium text-right">
+                <Text style={styles.historyName}>
                   {item.stock_batches?.products?.name ?? 'دواء غير معروف'}
                 </Text>
-                <Text className=" text-sm text-right">
-                    {item.to_warehouse?.name ?? 'N/A'} ← {item.from_warehouse?.name ?? 'N/A'} · {new Date(item.created_at).toLocaleDateString()}
+                <Text style={styles.historyMeta}>
+                  {item.to_warehouse?.name ?? 'N/A'} ← {item.from_warehouse?.name ?? 'N/A'} · {new Date(item.created_at).toLocaleDateString()}
                 </Text>
               </View>
-
-
             </View>
           )
         }
@@ -268,3 +271,261 @@ export default function Home() {
     </SafeAreaView>
   );
 }
+
+const styles = StyleSheet.create({
+  centeredScreen: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  loadingText: {
+    fontWeight: '700',
+    fontSize: 17.5,
+  },
+  container: {
+    flex: 1,
+    backgroundColor: '#eef2ff',
+  },
+  listContent: {
+    padding: 14,
+    gap: 14,
+  },
+  headerContainer: {
+    gap: 14,
+  },
+  searchBar: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: '#ffffff',
+    width: '100%',
+    height: 56,
+    borderRadius: 10.5,
+    borderWidth: 1,
+    borderColor: '#94a3b8',
+    paddingHorizontal: 10.5,
+  },
+  searchInput: {
+    flex: 1,
+    marginRight: 7,
+    height: '100%',
+    fontSize: 14,
+    color: '#1e293b',
+    textAlign: 'right',
+  },
+  clearBtn: {
+    padding: 3.5,
+  },
+  statsRow: {
+    flexDirection: 'row',
+    gap: 14,
+  },
+  statCard: {
+    flex: 1,
+    backgroundColor: '#ffffff',
+    borderRadius: 10.5,
+    borderWidth: 1,
+    borderColor: '#e2e8f0',
+    paddingVertical: 14,
+    paddingHorizontal: 21,
+  },
+  statValue: {
+    fontSize: 21,
+    fontWeight: '700',
+    marginTop: 7,
+    textAlign: 'left',
+  },
+  statLabel: {
+    color: '#334155',
+    fontSize: 14,
+    textAlign: 'left',
+  },
+  sectionsCard: {
+    backgroundColor: '#ffffff',
+    borderRadius: 10.5,
+    borderWidth: 1,
+    borderColor: '#e2e8f0',
+    padding: 14,
+    gap: 10.5,
+  },
+  rowBetweenCenter: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+  sectionHeaderTitle: {
+    fontWeight: '600',
+    fontSize: 15.75,
+  },
+  rowCenter: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  viewAllText: {
+    color: '#4338ca',
+    fontWeight: '500',
+    marginLeft: 3.5,
+  },
+  sectionsList: {
+    gap: 10.5,
+  },
+  sectionItem: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    borderRadius: 10.5,
+    justifyContent: 'space-between',
+    paddingHorizontal: 14,
+    paddingVertical: 17.5,
+  },
+  sectionItemMain: {
+    width: '90%',
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    gap: 7,
+  },
+  sectionItemTitles: {
+    width: '50%',
+    gap: 7,
+    flexDirection: 'column',
+  },
+  sectionItemName: {
+    fontSize: 15.75,
+    fontWeight: '500',
+    textAlign: 'left',
+  },
+  sectionItemSubtitle: {
+    fontSize: 12.25,
+    color: '#334155',
+    textAlign: 'left',
+  },
+  sectionItemCountWrap: {
+    flexDirection: 'row',
+    width: '50%',
+    alignItems: 'center',
+  },
+  sectionItemCount: {
+    flex: 1,
+    color: '#475569',
+    textAlign: 'right',
+  },
+  sectionItemChevron: {
+    width: '10%',
+    height: '100%',
+    flexDirection: 'row',
+    justifyContent: 'flex-end',
+    alignItems: 'center',
+  },
+  dotsRow: {
+    width: '100%',
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  historyHeaderRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginTop: 7,
+    paddingHorizontal: 3.5,
+  },
+  searchResultsCount: {
+    fontWeight: '600',
+    fontSize: 15.75,
+    paddingHorizontal: 3.5,
+    textAlign: 'right',
+  },
+  emptyWrap: {
+    alignItems: 'center',
+    paddingVertical: 28,
+  },
+  emptyText: {
+    color: '#94a3b8',
+  },
+  searchResultRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    backgroundColor: '#ffffff',
+    borderRadius: 10.5,
+    borderWidth: 1,
+    borderColor: '#e2e8f0',
+    padding: 14,
+  },
+  searchResultQtyCol: {
+    flexDirection: 'row',
+    width: '30%',
+    alignItems: 'center',
+    gap: 7,
+  },
+  searchResultQtyText: {
+    flex: 1,
+    color: '#475569',
+    textAlign: 'left',
+  },
+  searchResultInfoCol: {
+    width: '70%',
+    gap: 5.25,
+  },
+  searchResultHeaderRow: {
+    width: '100%',
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+  dciBadge: {
+    width: '50%',
+    padding: 7,
+    backgroundColor: '#eef2ff',
+    borderRadius: 7,
+  },
+  dciBadgeText: {
+    width: '100%',
+    fontSize: 12.25,
+    textAlign: 'center',
+    color: '#4f46e5',
+  },
+  searchResultName: {
+    width: '45%',
+    fontSize: 14,
+    fontWeight: '500',
+    textAlign: 'right',
+  },
+  locationRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    padding: 5.25,
+    gap: 7,
+    borderRadius: 7,
+  },
+  locationText: {
+    width: '100%',
+    fontSize: 12.25,
+    color: '#4f46e5',
+    textAlign: 'right',
+  },
+  historyRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    backgroundColor: '#ffffff',
+    paddingHorizontal: 14,
+    paddingVertical: 10.5,
+    borderRadius: 10.5,
+    borderWidth: 1,
+    borderColor: '#e2e8f0',
+  },
+  historyQty: {
+    fontSize: 14,
+    fontWeight: '500',
+    textAlign: 'right',
+  },
+  historyName: {
+    fontSize: 14,
+    fontWeight: '500',
+    textAlign: 'right',
+  },
+  historyMeta: {
+    fontSize: 12.25,
+    textAlign: 'right',
+  },
+});

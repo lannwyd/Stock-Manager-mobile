@@ -14,6 +14,7 @@ import {
     Pressable,
     RefreshControl,
     ScrollView,
+    StyleSheet,
     Text,
     TextInput,
     TouchableWithoutFeedback,
@@ -49,22 +50,23 @@ export default function ProductDetail() {
         setRefreshing(false);
     }, [refetch, refresh]);
 
-    if (loading)
+    if (loading) {
         return (
-            <SafeAreaView className="flex-1 items-center justify-center">
+            <SafeAreaView style={styles.centeredScreen}>
                 <LottieView
                     source={require('@/assets/animations/chatbot.json')}
                     autoPlay
                     loop
                     style={{ width: 200, height: 200 }}
                 />
-                <Text className={'font-bold text-xl'}>يتم التحميل ...</Text>
+                <Text style={styles.loadingText}>يتم التحميل ...</Text>
             </SafeAreaView>
         );
+    }
 
-    if (error)
+    if (error) {
         return (
-            <SafeAreaView className="flex-1 items-center justify-center">
+            <SafeAreaView style={styles.centeredScreen}>
                 <LottieView
                     source={require('@/assets/animations/Error.json')}
                     autoPlay
@@ -73,10 +75,11 @@ export default function ProductDetail() {
                 />
             </SafeAreaView>
         );
+    }
 
     if (!batch) {
         return (
-            <SafeAreaView className="flex-1 items-center justify-center">
+            <SafeAreaView style={styles.centeredScreen}>
                 <Text>الدواء غير موجود</Text>
             </SafeAreaView>
         );
@@ -135,7 +138,8 @@ export default function ProductDetail() {
 
         const month = editExpiryMonth.padStart(2, '0');
         const year = editExpiryYear;
-        if (!/^\d{2}$/.test(month) || !/^\d{4}$/.test(year)) {            Alert.alert('تاريخ غير صالح', 'يرجى إدخال شهر وسنة صحيحين.');
+        if (!/^\d{2}$/.test(month) || !/^\d{4}$/.test(year)) {
+            Alert.alert('تاريخ غير صالح', 'يرجى إدخال شهر وسنة صحيحين.');
             return;
         }
         const reconstructedExpiry = `${year}-${month}-01`;
@@ -222,85 +226,76 @@ export default function ProductDetail() {
     };
 
     return (
-        <SafeAreaView className="flex-1 bg-indigo-50">
+        <SafeAreaView style={styles.container}>
             <ScrollView
-                contentContainerClassName="p-4 gap-4"
+                contentContainerStyle={styles.scrollContent}
                 refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
             >
-                <View className="bg-white rounded-xl border border-slate-200 p-5 gap-4">
-                    <View className="flex-row items-center justify-between mt-2 px-1">
-                        <Text className="font-semibold text-2xl text-left">{batch.products?.name}</Text>
-                        <Pressable onPress={() => router.back()} className="p-2">
+                <View style={styles.detailCard}>
+                    <View style={styles.headerBar}>
+                        <Text style={styles.productTitle}>{batch.products?.name}</Text>
+                        <Pressable onPress={() => router.back()} style={styles.backBtn}>
                             <ChevronLeft size={28} color="#4338ca" />
                         </Pressable>
                     </View>
 
                     {location && (
-                        <View className="flex-row items-center justify-center gap-2 bg-indigo-50 rounded-lg px-3 py-2">
+                        <View style={styles.locationBadge}>
                             <MapPin size={20} color="#4338ca" />
-                            <Text className="flex-1 text-sm text-indigo-800 text-right">
+                            <Text style={styles.locationText}>
                                 {location.warehouseName} · {location.sectionName} · {location.floorName}
                             </Text>
                         </View>
                     )}
 
-                    <View className={'flex-row'}>
-                        <View className="flex-1 gap-3">
-                            <View className="flex-row items-center gap-3">
+                    <View style={styles.metaGrid}>
+                        <View style={styles.metaLeftCol}>
+                            <View style={styles.metaRow}>
                                 <Layers size={18} color="#4338ca" />
                                 <View>
-                                    <Text className="text-slate-800 text-xs text-left">DCI</Text>
-                                    <Text className="text-base text-slate-800 text-left">{batch.products?.dci}</Text>
+                                    <Text style={styles.metaLabelXs}>DCI</Text>
+                                    <Text style={styles.metaValue}>{batch.products?.dci}</Text>
                                 </View>
                             </View>
 
-                            <View className="flex-row items-center gap-3">
+                            <View style={styles.metaRow}>
                                 <Hash size={18} color="#4338ca" />
                                 <View>
-                                    <Text className="text-slate-800 text-xs text-left">LOT</Text>
-                                    <Text className="text-base text-slate-800 text-left">{batch.lot}</Text>
+                                    <Text style={styles.metaLabelXs}>LOT</Text>
+                                    <Text style={styles.metaValue}>{batch.lot}</Text>
                                 </View>
                             </View>
 
-                            <View className="flex-row items-center gap-3">
+                            <View style={styles.metaRow}>
                                 <Calendar size={18} color="#4338ca" />
                                 <View>
-                                    <Text className="text-slate-800 text-sm text-left">تاريخ نهاية الصلاحية </Text>
-                                    <Text className="text-base text-slate-800 text-left">{formatMonthYear(batch.expiry_date)}</Text>
+                                    <Text style={styles.metaLabelSm}>تاريخ نهاية الصلاحية </Text>
+                                    <Text style={styles.metaValue}>{formatMonthYear(batch.expiry_date)}</Text>
                                 </View>
                             </View>
                         </View>
 
-                        <View className="flex-col justify-center items-center flex-1 border-l border-slate-300">
-                            <Text className="w-[30%] text-slate-600 text-xl text-center">الكمية</Text>
-                            <Text className="text-5xl font-bold text-indigo-700 text-left">{batch.quantity}</Text>
+                        <View style={styles.qtyColumn}>
+                            <Text style={styles.qtyHeading}>الكمية</Text>
+                            <Text style={styles.qtyNumber}>{batch.quantity}</Text>
                         </View>
                     </View>
                 </View>
 
-                <View className="gap-3">
-                    <Pressable
-                        onPress={openEditModal}
-                        className="flex-row items-center justify-center gap-2 bg-white border border-slate-200 rounded-xl py-4"
-                    >
+                <View style={styles.actionsStack}>
+                    <Pressable onPress={openEditModal} style={styles.secondaryActionBtn}>
                         <Pencil size={18} color="#4338ca" />
-                        <Text className="text-indigo-700 font-medium text-base">تعديل</Text>
+                        <Text style={styles.secondaryActionText}>تعديل</Text>
                     </Pressable>
 
-                    <Pressable
-                        onPress={openTransferModal}
-                        className="flex-row items-center justify-center gap-2 bg-white border border-slate-200 rounded-xl py-4"
-                    >
+                    <Pressable onPress={openTransferModal} style={styles.secondaryActionBtn}>
                         <ArrowLeftRight size={18} color="#4338ca" />
-                        <Text className="text-indigo-700 font-medium text-base">نقل</Text>
+                        <Text style={styles.secondaryActionText}>نقل</Text>
                     </Pressable>
 
-                    <Pressable
-                        onPress={handleDelete}
-                        className="flex-row items-center justify-center gap-2 bg-red-50 border border-red-200 rounded-xl py-4"
-                    >
+                    <Pressable onPress={handleDelete} style={styles.deleteActionBtn}>
                         <Trash2 size={18} color="#dc2626" />
-                        <Text className="text-red-600 font-medium text-base">حذف</Text>
+                        <Text style={styles.deleteActionText}>حذف</Text>
                     </Pressable>
                 </View>
             </ScrollView>
@@ -308,89 +303,89 @@ export default function ProductDetail() {
             <Modal visible={editVisible} animationType="slide" transparent onRequestClose={() => setEditVisible(false)}>
                 <KeyboardAvoidingView
                     behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-                    className="flex-1 justify-end bg-black/40"
+                    style={styles.modalBackdrop}
                 >
                     <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
-                        <View className="bg-white rounded-t-2xl p-5 max-h-[90%]">
-                            <ScrollView showsVerticalScrollIndicator={false} contentContainerClassName="gap-4 pb-6">
-                                <View className="flex-row items-center justify-between">
-                                    <Text className="text-lg font-bold">تعديل الدواء</Text>
+                        <View style={styles.modalSheet}>
+                            <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.modalScrollContent}>
+                                <View style={styles.modalHeader}>
+                                    <Text style={styles.modalTitle}>تعديل الدواء</Text>
                                     <Pressable onPress={() => setEditVisible(false)}>
                                         <X size={22} color="#64748b" />
                                     </Pressable>
                                 </View>
 
-                                <View className="gap-1">
-                                    <Text className="text-slate-700 text-md text-left">اسم الدواء</Text>
-                                    <View className="flex-row items-center border border-slate-300 rounded-lg px-3">
+                                <View style={styles.fieldWrap}>
+                                    <Text style={styles.fieldLabel}>اسم الدواء</Text>
+                                    <View style={styles.inputBox}>
                                         <TextInput
-                                            className="flex-1 py-2 text-base text-right"
+                                            style={styles.textInput}
                                             value={editName}
                                             onChangeText={setEditName}
                                         />
                                         {editName.length > 0 && (
-                                            <Pressable onPress={() => setEditName('')} hitSlop={10} className="p-1">
+                                            <Pressable onPress={() => setEditName('')} hitSlop={10} style={styles.clearBtn}>
                                                 <X size={18} color="#64748b" />
                                             </Pressable>
                                         )}
                                     </View>
                                 </View>
 
-                                <View className="gap-1">
-                                    <Text className="text-slate-700 text-md text-left">DCI</Text>
-                                    <View className="flex-row items-center border border-slate-300 rounded-lg px-3">
+                                <View style={styles.fieldWrap}>
+                                    <Text style={styles.fieldLabel}>DCI</Text>
+                                    <View style={styles.inputBox}>
                                         <TextInput
-                                            className="flex-1 py-2 text-base text-right"
+                                            style={styles.textInput}
                                             value={editDci}
                                             onChangeText={setEditDci}
                                         />
                                         {editDci.length > 0 && (
-                                            <Pressable onPress={() => setEditDci('')} hitSlop={10} className="p-1">
+                                            <Pressable onPress={() => setEditDci('')} hitSlop={10} style={styles.clearBtn}>
                                                 <X size={18} color="#64748b" />
                                             </Pressable>
                                         )}
                                     </View>
                                 </View>
 
-                                <View className="gap-1">
-                                    <Text className="text-slate-700 text-md text-left">الكمية</Text>
-                                    <View className="flex-row items-center border border-slate-300 rounded-lg px-3">
+                                <View style={styles.fieldWrap}>
+                                    <Text style={styles.fieldLabel}>الكمية</Text>
+                                    <View style={styles.inputBox}>
                                         <TextInput
-                                            className="flex-1 py-2 text-base text-right"
+                                            style={styles.textInput}
                                             keyboardType="numeric"
                                             value={editQuantity}
                                             onChangeText={setEditQuantity}
                                         />
                                         {editQuantity.length > 0 && (
-                                            <Pressable onPress={() => setEditQuantity('')} hitSlop={10} className="p-1">
+                                            <Pressable onPress={() => setEditQuantity('')} hitSlop={10} style={styles.clearBtn}>
                                                 <X size={18} color="#64748b" />
                                             </Pressable>
                                         )}
                                     </View>
                                 </View>
 
-                                <View className="gap-1">
-                                    <Text className="text-slate-700 text-md text-left">LOT</Text>
-                                    <View className="flex-row items-center border border-slate-300 rounded-lg px-3">
+                                <View style={styles.fieldWrap}>
+                                    <Text style={styles.fieldLabel}>LOT</Text>
+                                    <View style={styles.inputBox}>
                                         <TextInput
-                                            className="flex-1 py-2 text-base text-right"
+                                            style={styles.textInput}
                                             value={editLot}
                                             onChangeText={setEditLot}
                                         />
                                         {editLot.length > 0 && (
-                                            <Pressable onPress={() => setEditLot('')} hitSlop={10} className="p-1">
+                                            <Pressable onPress={() => setEditLot('')} hitSlop={10} style={styles.clearBtn}>
                                                 <X size={18} color="#64748b" />
                                             </Pressable>
                                         )}
                                     </View>
                                 </View>
 
-                                <View className="gap-1">
-                                    <Text className="text-slate-700 text-md text-left">تاريخ نهاية الصلاحية (شهر/سنة)</Text>
-                                    <View className="flex-row gap-2">
-                                        <View className="flex-1 flex-row items-center border border-slate-300 rounded-lg px-3">
+                                <View style={styles.fieldWrap}>
+                                    <Text style={styles.fieldLabel}>تاريخ نهاية الصلاحية (شهر/سنة)</Text>
+                                    <View style={styles.expiryRow}>
+                                        <View style={styles.expiryInputBox}>
                                             <TextInput
-                                                className="flex-1 py-2 text-base text-center"
+                                                style={styles.expiryTextInput}
                                                 keyboardType="numeric"
                                                 maxLength={2}
                                                 placeholder="شهر"
@@ -398,14 +393,14 @@ export default function ProductDetail() {
                                                 onChangeText={setEditExpiryMonth}
                                             />
                                             {editExpiryMonth.length > 0 && (
-                                                <Pressable onPress={() => setEditExpiryMonth('')} hitSlop={10} className="p-1">
+                                                <Pressable onPress={() => setEditExpiryMonth('')} hitSlop={10} style={styles.clearBtn}>
                                                     <X size={18} color="#64748b" />
                                                 </Pressable>
                                             )}
                                         </View>
-                                        <View className="flex-1 flex-row items-center border border-slate-300 rounded-lg px-3">
+                                        <View style={styles.expiryInputBox}>
                                             <TextInput
-                                                className="flex-1 py-2 text-base text-center"
+                                                style={styles.expiryTextInput}
                                                 keyboardType="numeric"
                                                 maxLength={4}
                                                 placeholder="سنة"
@@ -413,7 +408,7 @@ export default function ProductDetail() {
                                                 onChangeText={setEditExpiryYear}
                                             />
                                             {editExpiryYear.length > 0 && (
-                                                <Pressable onPress={() => setEditExpiryYear('')} hitSlop={10} className="p-1">
+                                                <Pressable onPress={() => setEditExpiryYear('')} hitSlop={10} style={styles.clearBtn}>
                                                     <X size={18} color="#64748b" />
                                                 </Pressable>
                                             )}
@@ -421,12 +416,8 @@ export default function ProductDetail() {
                                     </View>
                                 </View>
 
-                                <Pressable
-                                    onPress={handleSaveEdit}
-                                    disabled={submitting}
-                                    className="bg-indigo-700 rounded-xl py-3 items-center mt-2"
-                                >
-                                    <Text className="text-white font-semibold">
+                                <Pressable onPress={handleSaveEdit} disabled={submitting} style={styles.submitBtn}>
+                                    <Text style={styles.submitBtnText}>
                                         {submitting ? 'جارٍ الحفظ...' : 'حفظ التغييرات'}
                                     </Text>
                                 </Pressable>
@@ -439,65 +430,69 @@ export default function ProductDetail() {
             <Modal visible={transferVisible} animationType="slide" transparent onRequestClose={() => setTransferVisible(false)}>
                 <KeyboardAvoidingView
                     behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-                    className="flex-1 justify-end bg-black/40"
+                    style={styles.modalBackdrop}
                 >
                     <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
-                        <View className="bg-white rounded-t-2xl p-5 max-h-[90%]">
-                            <ScrollView showsVerticalScrollIndicator={false} contentContainerClassName="gap-4 pb-6">
-                                <View className="flex-row items-center justify-between">
-                                    <Text className="text-lg font-bold">نقل الدفعة</Text>
+                        <View style={styles.modalSheet}>
+                            <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.modalScrollContent}>
+                                <View style={styles.modalHeader}>
+                                    <Text style={styles.modalTitle}>نقل الدفعة</Text>
                                     <Pressable onPress={() => setTransferVisible(false)}>
                                         <X size={22} color="#64748b" />
                                     </Pressable>
                                 </View>
 
-                                <Text className="text-slate-700 text-md text-left">
+                                <Text style={styles.fieldLabel}>
                                     المتاح: {batch.quantity} وحدة
                                 </Text>
 
-                                <View className="gap-1">
-                                    <Text className="text-slate-700 text-md text-left">الكمية المراد نقلها</Text>
-                                    <View className="flex-row items-center border border-slate-300 rounded-lg px-3">
+                                <View style={styles.fieldWrap}>
+                                    <Text style={styles.fieldLabel}>الكمية المراد نقلها</Text>
+                                    <View style={styles.inputBox}>
                                         <TextInput
-                                            className="flex-1 py-2 text-base text-right"
+                                            style={styles.textInput}
                                             keyboardType="numeric"
                                             value={transferQuantity}
                                             onChangeText={setTransferQuantity}
                                         />
                                         {transferQuantity.length > 0 && (
-                                            <Pressable onPress={() => setTransferQuantity('')} hitSlop={10} className="p-1">
+                                            <Pressable onPress={() => setTransferQuantity('')} hitSlop={10} style={styles.clearBtn}>
                                                 <X size={18} color="#64748b" />
                                             </Pressable>
                                         )}
                                     </View>
                                 </View>
 
-                                <View className="gap-2">
-                                    <Text className="text-slate-700 text-md text-left">المستودع الوجهة</Text>
+                                <View style={styles.warehouseListWrap}>
+                                    <Text style={styles.fieldLabel}>المستودع الوجهة</Text>
                                     {otherWarehouses.map((w) => (
                                         <Pressable
                                             key={w.id}
                                             onPress={() => setTransferTargetWarehouseId(w.id)}
-                                            className={`flex-row items-center justify-between border rounded-lg px-3 py-3 ${transferTargetWarehouseId === w.id ? 'border-indigo-600 bg-indigo-50' : 'border-slate-300'
-                                                }`}
+                                            style={[
+                                                styles.warehouseOption,
+                                                transferTargetWarehouseId === w.id
+                                                    ? styles.warehouseOptionSelected
+                                                    : styles.warehouseOptionUnselected,
+                                            ]}
                                         >
-                                            <Text className="text-base text-right">{w.name}</Text>
+                                            <Text style={styles.warehouseOptionText}>{w.name}</Text>
                                         </Pressable>
                                     ))}
                                 </View>
 
-                                <View className="gap-1">
-                                    <Text className="text-slate-700 text-md text-left">ملاحظة (اختياري)</Text>
-                                    <View className="flex-row items-center border border-slate-300 rounded-lg px-3">
+                                <View style={styles.fieldWrap}>
+                                    <Text style={styles.fieldLabel}>ملاحظة (اختياري)</Text>
+                                    <View style={styles.inputBox}>
                                         <TextInput
-                                            className="flex-1 py-2 text-base text-right"
+                                            style={styles.textInput}
                                             value={transferNote}
                                             onChangeText={setTransferNote}
                                             placeholder=""
                                             multiline
                                         />
                                         {transferNote.length > 0 && (
-                                            <Pressable onPress={() => setTransferNote('')} hitSlop={10} className="p-1">
+                                            <Pressable onPress={() => setTransferNote('')} hitSlop={10} style={styles.clearBtn}>
                                                 <X size={18} color="#64748b" />
                                             </Pressable>
                                         )}
@@ -507,9 +502,9 @@ export default function ProductDetail() {
                                 <Pressable
                                     onPress={handleConfirmTransfer}
                                     disabled={submitting || !transferTargetWarehouseId}
-                                    className="bg-indigo-700 rounded-xl py-3 items-center mt-2"
+                                    style={styles.submitBtn}
                                 >
-                                    <Text className="text-white font-semibold">
+                                    <Text style={styles.submitBtnText}>
                                         {submitting ? 'جارٍ النقل...' : 'تأكيد النقل'}
                                     </Text>
                                 </Pressable>
@@ -521,3 +516,247 @@ export default function ProductDetail() {
         </SafeAreaView>
     );
 }
+
+const styles = StyleSheet.create({
+    centeredScreen: {
+        flex: 1,
+        alignItems: 'center',
+        justifyContent: 'center',
+    },
+    loadingText: {
+        fontWeight: '700',
+        fontSize: 17.5,
+    },
+    container: {
+        flex: 1,
+        backgroundColor: '#eef2ff',
+    },
+    scrollContent: {
+        padding: 14,
+        gap: 14,
+    },
+    detailCard: {
+        backgroundColor: '#ffffff',
+        borderRadius: 10.5,
+        borderWidth: 1,
+        borderColor: '#e2e8f0',
+        padding: 17.5,
+        gap: 14,
+    },
+    headerBar: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        justifyContent: 'space-between',
+        marginTop: 7,
+        paddingHorizontal: 3.5,
+    },
+    productTitle: {
+        fontWeight: '600',
+        fontSize: 21,
+        textAlign: 'left',
+    },
+    backBtn: {
+        padding: 7,
+    },
+    locationBadge: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        justifyContent: 'center',
+        gap: 7,
+        backgroundColor: '#eef2ff',
+        borderRadius: 7,
+        paddingHorizontal: 10.5,
+        paddingVertical: 7,
+    },
+    locationText: {
+        flex: 1,
+        fontSize: 12.25,
+        color: '#3730a3',
+        textAlign: 'right',
+    },
+    metaGrid: {
+        flexDirection: 'row',
+    },
+    metaLeftCol: {
+        flex: 1,
+        gap: 10.5,
+    },
+    metaRow: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: 10.5,
+    },
+    metaLabelXs: {
+        color: '#1e293b',
+        fontSize: 10.5,
+        textAlign: 'left',
+    },
+    metaLabelSm: {
+        color: '#1e293b',
+        fontSize: 12.25,
+        textAlign: 'left',
+    },
+    metaValue: {
+        fontSize: 14,
+        color: '#1e293b',
+        textAlign: 'left',
+    },
+    qtyColumn: {
+        flexDirection: 'column',
+        justifyContent: 'center',
+        alignItems: 'center',
+        flex: 1,
+        borderLeftWidth: 1,
+        borderLeftColor: '#cbd5e1',
+    },
+    qtyHeading: {
+        width: '30%',
+        color: '#475569',
+        fontSize: 17.5,
+        textAlign: 'center',
+    },
+    qtyNumber: {
+        fontSize: 42,
+        fontWeight: '700',
+        color: '#4338ca',
+        textAlign: 'left',
+    },
+    actionsStack: {
+        gap: 10.5,
+    },
+    secondaryActionBtn: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        justifyContent: 'center',
+        gap: 7,
+        backgroundColor: '#ffffff',
+        borderWidth: 1,
+        borderColor: '#e2e8f0',
+        borderRadius: 10.5,
+        paddingVertical: 14,
+    },
+    secondaryActionText: {
+        color: '#4338ca',
+        fontWeight: '500',
+        fontSize: 14,
+    },
+    deleteActionBtn: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        justifyContent: 'center',
+        gap: 7,
+        backgroundColor: '#fef2f2',
+        borderWidth: 1,
+        borderColor: '#fecaca',
+        borderRadius: 10.5,
+        paddingVertical: 14,
+    },
+    deleteActionText: {
+        color: '#dc2626',
+        fontWeight: '500',
+        fontSize: 14,
+    },
+    modalBackdrop: {
+        flex: 1,
+        justifyContent: 'flex-end',
+        backgroundColor: 'rgba(0, 0, 0, 0.4)',
+    },
+    modalSheet: {
+        backgroundColor: '#ffffff',
+        borderTopLeftRadius: 14,
+        borderTopRightRadius: 14,
+        padding: 17.5,
+        maxHeight: '90%',
+    },
+    modalScrollContent: {
+        gap: 14,
+        paddingBottom: 21,
+    },
+    modalHeader: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        justifyContent: 'space-between',
+    },
+    modalTitle: {
+        fontSize: 15.75,
+        fontWeight: '700',
+    },
+    fieldWrap: {
+        gap: 3.5,
+    },
+    fieldLabel: {
+        color: '#334155',
+        fontSize: 14,
+        textAlign: 'left',
+    },
+    inputBox: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        borderWidth: 1,
+        borderColor: '#cbd5e1',
+        borderRadius: 7,
+        paddingHorizontal: 10.5,
+    },
+    textInput: {
+        flex: 1,
+        paddingVertical: 7,
+        fontSize: 14,
+        textAlign: 'right',
+    },
+    clearBtn: {
+        padding: 3.5,
+    },
+    expiryRow: {
+        flexDirection: 'row',
+        gap: 7,
+    },
+    expiryInputBox: {
+        flex: 1,
+        flexDirection: 'row',
+        alignItems: 'center',
+        borderWidth: 1,
+        borderColor: '#cbd5e1',
+        borderRadius: 7,
+        paddingHorizontal: 10.5,
+    },
+    expiryTextInput: {
+        flex: 1,
+        paddingVertical: 7,
+        fontSize: 14,
+        textAlign: 'center',
+    },
+    warehouseListWrap: {
+        gap: 7,
+    },
+    warehouseOption: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        justifyContent: 'space-between',
+        borderWidth: 1,
+        borderRadius: 7,
+        paddingHorizontal: 10.5,
+        paddingVertical: 10.5,
+    },
+    warehouseOptionSelected: {
+        borderColor: '#4f46e5',
+        backgroundColor: '#eef2ff',
+    },
+    warehouseOptionUnselected: {
+        borderColor: '#cbd5e1',
+    },
+    warehouseOptionText: {
+        fontSize: 14,
+        textAlign: 'right',
+    },
+    submitBtn: {
+        backgroundColor: '#4338ca',
+        borderRadius: 10.5,
+        paddingVertical: 10.5,
+        alignItems: 'center',
+        marginTop: 7,
+    },
+    submitBtnText: {
+        color: '#ffffff',
+        fontWeight: '600',
+    },
+});

@@ -1,7 +1,6 @@
 import { Stack } from "expo-router";
 import { WarehouseProvider } from "../context/warehouseContext";
 import { I18nManager } from 'react-native';
-import "../../global.css";
 
 if (!I18nManager.isRTL) {
   I18nManager.allowRTL(true);

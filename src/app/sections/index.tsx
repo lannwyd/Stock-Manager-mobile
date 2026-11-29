@@ -1,25 +1,12 @@
 import { useWarehouseContext } from '@/context/warehouseContext';
+import { COLOR_OPTIONS, resolveSectionColor } from '@/lib/sectionColors';
 import { supabase } from '@/lib/supabase';
 import { Link, useRouter } from 'expo-router';
 import LottieView from 'lottie-react-native';
 import { ChevronLeft, Layers, Package, Pencil, Plus, Trash2, X } from 'lucide-react-native';
 import { useCallback, useState } from 'react';
-import { Alert, FlatList, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, Text, TextInput, TouchableHighlight, View } from 'react-native';
+import { Alert, FlatList, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, TouchableHighlight, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-
-const COLOR_OPTIONS = [
-  { label: 'أبيض', value: 'bg-white-100' },
-  { label: 'برتقالي', value: 'bg-orange-100' },
-  { label: 'أصفر', value: 'bg-yellow-100' },
-  { label: 'أزرق', value: 'bg-blue-100' },
-  { label: 'أخضر', value: 'bg-green-100' },
-  { label: 'وردي', value: 'bg-pink-100' },
-  { label: 'بنفسجي', value: 'bg-purple-100' },
-  { label: 'أحمر', value: 'bg-red-100' },
-  { label: 'رمادي', value: 'bg-slate-200' },
-  { label: 'سماوي', value: 'bg-cyan-100' },
-  { label: 'ليموني', value: 'bg-lime-100' },
-];
 
 export default function Sections() {
   const { selectedWarehouse, loading, error, refresh } = useWarehouseContext();
@@ -27,13 +14,13 @@ export default function Sections() {
 
   const [addVisible, setAddVisible] = useState(false);
   const [newName, setNewName] = useState('');
-  const [newColor, setNewColor] = useState(COLOR_OPTIONS[0].value);
+  const [newColor, setNewColor] = useState<string>(COLOR_OPTIONS[0].value);
   const [submitting, setSubmitting] = useState(false);
 
   const [editVisible, setEditVisible] = useState(false);
   const [editingSectionId, setEditingSectionId] = useState<string | null>(null);
   const [editName, setEditName] = useState('');
-  const [editColor, setEditColor] = useState(COLOR_OPTIONS[0].value);
+  const [editColor, setEditColor] = useState<string>(COLOR_OPTIONS[0].value);
 
   const [refreshing, setRefreshing] = useState(false);
 
@@ -43,24 +30,32 @@ export default function Sections() {
     setRefreshing(false);
   }, [refresh]);
 
-  if (loading) return <SafeAreaView className="flex-1 items-center justify-center">
-    <LottieView
-      source={require('@/assets/animations/chatbot.json')}
-      autoPlay
-      loop
-      style={{ width: 200, height: 200 }}
-    />
-    <Text className={"font-bold text-xl"}>يتم التحميل ...</Text>
+  if (loading) {
+    return (
+      <SafeAreaView style={styles.centeredScreen}>
+        <LottieView
+          source={require('@/assets/animations/chatbot.json')}
+          autoPlay
+          loop
+          style={{ width: 200, height: 200 }}
+        />
+        <Text style={styles.loadingText}>يتم التحميل ...</Text>
+      </SafeAreaView>
+    );
+  }
 
-  </SafeAreaView>;
-  if (error) return <SafeAreaView className="flex-1 items-center justify-center">
-    <LottieView
-      source={require('@/assets/animations/Error.json')}
-      autoPlay
-      loop
-      style={{ width: 200, height: 200 }}
-    />
-  </SafeAreaView>;
+  if (error) {
+    return (
+      <SafeAreaView style={styles.centeredScreen}>
+        <LottieView
+          source={require('@/assets/animations/Error.json')}
+          autoPlay
+          loop
+          style={{ width: 200, height: 200 }}
+        />
+      </SafeAreaView>
+    );
+  }
 
   const sections = selectedWarehouse?.sections ?? [];
 
@@ -154,31 +149,31 @@ export default function Sections() {
   };
 
   return (
-    <SafeAreaView className="flex-1 bg-indigo-50 p-4">
+    <SafeAreaView style={styles.container}>
       <FlatList
         data={sections}
         keyExtractor={(item) => item.id}
-        contentContainerClassName="gap-4"
+        contentContainerStyle={styles.listContent}
         refreshing={refreshing}
         onRefresh={onRefresh}
         ListHeaderComponent={
-          <View className="gap-4">
-            <View className="flex-row items-center justify-between mt-2 px-1">
-              <Text className="font-semibold text-2xl text-left">الأقسام</Text>
-              <Pressable onPress={() => router.back()} className="p-2">
+          <View style={styles.headerWrap}>
+            <View style={styles.headerBar}>
+              <Text style={styles.headerTitle}>الأقسام</Text>
+              <Pressable onPress={() => router.back()} style={styles.backBtn}>
                 <ChevronLeft size={28} color="#4338ca" />
               </Pressable>
             </View>
-            <View className="flex-row gap-4">
-              <View className="flex-1 bg-white rounded-xl border border-slate-200 py-4 px-6">
+            <View style={styles.statsRow}>
+              <View style={styles.statCard}>
                 <Package size={20} color="#4338ca" />
-                <Text className="text-2xl font-bold mt-2 text-left">{totalProducts}</Text>
-                <Text className="text-slate-700 text-md text-left">إجمالي الأدوية</Text>
+                <Text style={styles.statValue}>{totalProducts}</Text>
+                <Text style={styles.statLabel}>إجمالي الأدوية</Text>
               </View>
-              <View className="flex-1 bg-white rounded-xl border border-slate-200 py-4 px-6">
+              <View style={styles.statCard}>
                 <Layers size={20} color="#4338ca" />
-                <Text className="text-2xl font-bold mt-2 text-left">{sections.length}</Text>
-                <Text className="text-slate-700 text-md text-left">الأقسام</Text>
+                <Text style={styles.statValue}>{sections.length}</Text>
+                <Text style={styles.statLabel}>الأقسام</Text>
               </View>
             </View>
           </View>
@@ -191,39 +186,32 @@ export default function Sections() {
           ).size;
 
           return (
-            <View className={`rounded-xl overflow-hidden ${item.color ?? 'bg-slate-100'}`}>
+            <View style={[styles.sectionCard, { backgroundColor: resolveSectionColor(item.color) }]}>
               <Link href={`/sections/${item.id}`} asChild>
-                <Pressable className="flex flex-row items-start justify-between px-4 py-5">
-                  <View className="w-[90%] flex flex-row justify-between items-center gap-2">
-                    <View className="flex w-[50%] flex-col">
-                      <Text className="text-lg font-medium text-left">{item.name}</Text>
-                      <Text className="text-md text-slate-700 text-left">اضغط لمزيد من المعلومات</Text>
+                <Pressable style={styles.sectionCardPressable}>
+                  <View style={styles.sectionCardMain}>
+                    <View style={styles.sectionCardTitles}>
+                      <Text style={styles.sectionCardName}>{item.name}</Text>
+                      <Text style={styles.sectionCardSubtitle}>اضغط لمزيد من المعلومات</Text>
                     </View>
-                    <View className="flex w-[50%] justify-end h-full flex-row items-center">
-
-                      <Text className="flex-1 text-slate-800 text-right">{distinctProductCount} أدوية</Text>
+                    <View style={styles.sectionCardCountWrap}>
+                      <Text style={styles.sectionCardCount}>{distinctProductCount} أدوية</Text>
                     </View>
                   </View>
-                  <View className="w-[10%] h-full flex flex-row justify-end items-center">
+                  <View style={styles.sectionCardChevron}>
                     <ChevronLeft size={26} color="#4338ca" />
                   </View>
                 </Pressable>
               </Link>
 
-              <View className="flex-row gap-2 px-4 pb-3 justify-end ">
-                <Pressable
-                  onPress={() => openEditModal(item)}
-                  className="flex-row items-center gap-1 bg-white/60 rounded-lg px-4 py-3"
-                >
+              <View style={styles.sectionActionsRow}>
+                <Pressable onPress={() => openEditModal(item)} style={styles.actionBtn}>
                   <Pencil size={14} color="#4338ca" />
-                  <Text className="text-indigo-700 text-sm font-semibold">تعديل</Text>
+                  <Text style={styles.editActionText}>تعديل</Text>
                 </Pressable>
-                <Pressable
-                  onPress={() => handleDeleteSection(item)}
-                  className="flex-row items-center gap-1 bg-white/60 rounded-lg px-4 py-3"
-                >
+                <Pressable onPress={() => handleDeleteSection(item)} style={styles.actionBtn}>
                   <Trash2 size={14} color="#dc2626" />
-                  <Text className="text-red-600 text-sm font-semibold">حذف</Text>
+                  <Text style={styles.deleteActionText}>حذف</Text>
                 </Pressable>
               </View>
             </View>
@@ -231,62 +219,58 @@ export default function Sections() {
         }}
       />
 
-      <TouchableHighlight
-        onPress={openAddModal}
-        className="w-full flex flex-col justify-center items-center bg-indigo-500 h-20 rounded-md"
-      >
+      <TouchableHighlight onPress={openAddModal} style={styles.addFabBar}>
         <Plus size={36} color="#FFFFFF" />
       </TouchableHighlight>
 
       <Modal visible={addVisible} animationType="slide" transparent onRequestClose={() => setAddVisible(false)}>
-        <View className="flex-1 justify-end bg-black/40">
+        <View style={styles.modalBackdrop}>
           <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-            <ScrollView keyboardShouldPersistTaps="handled" className="bg-white rounded-t-2xl">
-              <View className="p-5 gap-4">
-                <View className="flex-row items-center justify-between">
-                  <Text className="text-xl font-bold">قسم جديد</Text>
+            <ScrollView keyboardShouldPersistTaps="handled" style={styles.modalSheet}>
+              <View style={styles.modalBody}>
+                <View style={styles.modalHeader}>
+                  <Text style={styles.modalTitle}>قسم جديد</Text>
                   <Pressable onPress={() => setAddVisible(false)}>
                     <X size={22} color="#64748b" />
                   </Pressable>
                 </View>
 
-                <View className="gap-1">
-                  <Text className="text-slate-700 text-md text-left">اسم القسم</Text>
-                  <View className="flex-row items-center border border-slate-300 rounded-lg px-3">
+                <View style={styles.fieldWrap}>
+                  <Text style={styles.fieldLabel}>اسم القسم</Text>
+                  <View style={styles.inputBox}>
                     <TextInput
-                      className="flex-1 py-2 text-base text-right"
+                      style={styles.textInput}
                       value={newName}
                       onChangeText={setNewName}
                       placeholder="..."
                     />
                     {newName.length > 0 && (
-                      <Pressable onPress={() => setNewName('')} hitSlop={10} className="p-1">
+                      <Pressable onPress={() => setNewName('')} hitSlop={10} style={styles.clearBtn}>
                         <X size={18} color="#64748b" />
                       </Pressable>
                     )}
                   </View>
                 </View>
 
-                <View className="gap-2">
-                  <Text className="text-slate-700 text-md text-left"> اللون ( اختياري ) </Text>
-                  <View className="flex-row flex-wrap gap-2">
+                <View style={styles.colorFieldWrap}>
+                  <Text style={styles.fieldLabel}> اللون ( اختياري ) </Text>
+                  <View style={styles.swatchGrid}>
                     {COLOR_OPTIONS.map((c) => (
                       <Pressable
                         key={c.value}
                         onPress={() => setNewColor(c.value)}
-                        className={`w-14 h-14 items-center justify-center rounded-lg border-2 ${c.value} ${newColor === c.value ? 'border-indigo-600' : 'border-transparent'
-                          }`}
+                        style={[
+                          styles.swatch,
+                          { backgroundColor: resolveSectionColor(c.value) },
+                          newColor === c.value ? styles.swatchSelected : styles.swatchUnselected,
+                        ]}
                       />
                     ))}
                   </View>
                 </View>
 
-                <Pressable
-                  onPress={handleAddSection}
-                  disabled={submitting}
-                  className="bg-indigo-700 rounded-xl py-3 items-center mt-2"
-                >
-                  <Text className="text-white font-semibold">{submitting ? 'جارٍ الإضافة...' : 'إضافة قسم'}</Text>
+                <Pressable onPress={handleAddSection} disabled={submitting} style={styles.submitBtn}>
+                  <Text style={styles.submitBtnText}>{submitting ? 'جارٍ الإضافة...' : 'إضافة قسم'}</Text>
                 </Pressable>
               </View>
             </ScrollView>
@@ -295,54 +279,52 @@ export default function Sections() {
       </Modal>
 
       <Modal visible={editVisible} animationType="slide" transparent onRequestClose={() => setEditVisible(false)}>
-        <View className="flex-1 justify-end bg-black/40">
+        <View style={styles.modalBackdrop}>
           <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-            <ScrollView keyboardShouldPersistTaps="handled" className="bg-white rounded-t-2xl">
-              <View className="p-5 gap-4">
-                <View className="flex-row items-center justify-between">
-                  <Text className="text-xl font-bold">تعديل القسم</Text>
+            <ScrollView keyboardShouldPersistTaps="handled" style={styles.modalSheet}>
+              <View style={styles.modalBody}>
+                <View style={styles.modalHeader}>
+                  <Text style={styles.modalTitle}>تعديل القسم</Text>
                   <Pressable onPress={() => setEditVisible(false)}>
                     <X size={22} color="#64748b" />
                   </Pressable>
                 </View>
 
-                <View className="gap-1">
-                  <Text className="text-slate-700 text-md text-left">اسم القسم</Text>
-                  <View className="flex-row items-center border border-slate-300 rounded-lg px-3">
+                <View style={styles.fieldWrap}>
+                  <Text style={styles.fieldLabel}>اسم القسم</Text>
+                  <View style={styles.inputBox}>
                     <TextInput
-                      className="flex-1 py-2 text-base text-right"
+                      style={styles.textInput}
                       value={editName}
                       onChangeText={setEditName}
                     />
                     {editName.length > 0 && (
-                      <Pressable onPress={() => setEditName('')} hitSlop={10} className="p-1">
+                      <Pressable onPress={() => setEditName('')} hitSlop={10} style={styles.clearBtn}>
                         <X size={18} color="#64748b" />
                       </Pressable>
                     )}
                   </View>
                 </View>
 
-                <View className="gap-2">
-                  <Text className="text-slate-700 text-md text-left">اللون ( اختياري ) </Text>
-
-                  <View className="flex-row flex-wrap gap-2">
+                <View style={styles.colorFieldWrap}>
+                  <Text style={styles.fieldLabel}>اللون ( اختياري ) </Text>
+                  <View style={styles.swatchGrid}>
                     {COLOR_OPTIONS.map((c) => (
                       <Pressable
                         key={c.value}
                         onPress={() => setEditColor(c.value)}
-                        className={`w-14 h-14 items-center justify-center rounded-lg border-2 ${c.value} ${editColor === c.value ? 'border-indigo-600' : 'border-transparent'
-                          }`}
+                        style={[
+                          styles.swatch,
+                          { backgroundColor: resolveSectionColor(c.value) },
+                          editColor === c.value ? styles.swatchSelected : styles.swatchUnselected,
+                        ]}
                       />
                     ))}
                   </View>
                 </View>
 
-                <Pressable
-                  onPress={handleSaveEdit}
-                  disabled={submitting}
-                  className="bg-indigo-700 rounded-xl py-3 items-center mt-2"
-                >
-                  <Text className="text-white font-semibold">{submitting ? 'جارٍ الحفظ...' : 'حفظ التغييرات'}</Text>
+                <Pressable onPress={handleSaveEdit} disabled={submitting} style={styles.submitBtn}>
+                  <Text style={styles.submitBtnText}>{submitting ? 'جارٍ الحفظ...' : 'حفظ التغييرات'}</Text>
                 </Pressable>
               </View>
             </ScrollView>
@@ -352,3 +334,232 @@ export default function Sections() {
     </SafeAreaView>
   );
 }
+
+const styles = StyleSheet.create({
+  centeredScreen: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  loadingText: {
+    fontWeight: '700',
+    fontSize: 17.5,
+  },
+  container: {
+    flex: 1,
+    backgroundColor: '#eef2ff',
+    padding: 14,
+  },
+  listContent: {
+    gap: 14,
+  },
+  headerWrap: {
+    gap: 14,
+  },
+  headerBar: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginTop: 7,
+    paddingHorizontal: 3.5,
+  },
+  headerTitle: {
+    fontWeight: '600',
+    fontSize: 21,
+    textAlign: 'left',
+  },
+  backBtn: {
+    padding: 7,
+  },
+  statsRow: {
+    flexDirection: 'row',
+    gap: 14,
+  },
+  statCard: {
+    flex: 1,
+    backgroundColor: '#ffffff',
+    borderRadius: 10.5,
+    borderWidth: 1,
+    borderColor: '#e2e8f0',
+    paddingVertical: 14,
+    paddingHorizontal: 21,
+  },
+  statValue: {
+    fontSize: 21,
+    fontWeight: '700',
+    marginTop: 7,
+    textAlign: 'left',
+  },
+  statLabel: {
+    color: '#334155',
+    fontSize: 14,
+    textAlign: 'left',
+  },
+  sectionCard: {
+    borderRadius: 10.5,
+    overflow: 'hidden',
+  },
+  sectionCardPressable: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    justifyContent: 'space-between',
+    paddingHorizontal: 14,
+    paddingVertical: 17.5,
+  },
+  sectionCardMain: {
+    width: '90%',
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    gap: 7,
+  },
+  sectionCardTitles: {
+    width: '50%',
+    flexDirection: 'column',
+  },
+  sectionCardName: {
+    fontSize: 15.75,
+    fontWeight: '500',
+    textAlign: 'left',
+  },
+  sectionCardSubtitle: {
+    fontSize: 14,
+    color: '#334155',
+    textAlign: 'left',
+  },
+  sectionCardCountWrap: {
+    width: '50%',
+    justifyContent: 'flex-end',
+    height: '100%',
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  sectionCardCount: {
+    flex: 1,
+    color: '#1e293b',
+    textAlign: 'right',
+  },
+  sectionCardChevron: {
+    width: '10%',
+    height: '100%',
+    flexDirection: 'row',
+    justifyContent: 'flex-end',
+    alignItems: 'center',
+  },
+  sectionActionsRow: {
+    flexDirection: 'row',
+    gap: 7,
+    paddingHorizontal: 14,
+    paddingBottom: 10.5,
+    justifyContent: 'flex-end',
+  },
+  actionBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 3.5,
+    backgroundColor: 'rgba(255, 255, 255, 0.6)',
+    borderRadius: 7,
+    paddingHorizontal: 14,
+    paddingVertical: 10.5,
+  },
+  editActionText: {
+    color: '#4338ca',
+    fontSize: 12.25,
+    fontWeight: '600',
+  },
+  deleteActionText: {
+    color: '#dc2626',
+    fontSize: 12.25,
+    fontWeight: '600',
+  },
+  addFabBar: {
+    width: '100%',
+    flexDirection: 'column',
+    justifyContent: 'center',
+    alignItems: 'center',
+    backgroundColor: '#6366f1',
+    height: 70,
+    borderRadius: 5.25,
+  },
+  modalBackdrop: {
+    flex: 1,
+    justifyContent: 'flex-end',
+    backgroundColor: 'rgba(0, 0, 0, 0.4)',
+  },
+  modalSheet: {
+    backgroundColor: '#ffffff',
+    borderTopLeftRadius: 14,
+    borderTopRightRadius: 14,
+  },
+  modalBody: {
+    padding: 17.5,
+    gap: 14,
+  },
+  modalHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+  modalTitle: {
+    fontSize: 17.5,
+    fontWeight: '700',
+  },
+  fieldWrap: {
+    gap: 3.5,
+  },
+  fieldLabel: {
+    color: '#334155',
+    fontSize: 14,
+    textAlign: 'left',
+  },
+  inputBox: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    borderWidth: 1,
+    borderColor: '#cbd5e1',
+    borderRadius: 7,
+    paddingHorizontal: 10.5,
+  },
+  textInput: {
+    flex: 1,
+    paddingVertical: 7,
+    fontSize: 14,
+    textAlign: 'right',
+  },
+  clearBtn: {
+    padding: 3.5,
+  },
+  colorFieldWrap: {
+    gap: 7,
+  },
+  swatchGrid: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 7,
+  },
+  swatch: {
+    width: 49,
+    height: 49,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: 7,
+    borderWidth: 2,
+  },
+  swatchSelected: {
+    borderColor: '#4f46e5',
+  },
+  swatchUnselected: {
+    borderColor: 'transparent',
+  },
+  submitBtn: {
+    backgroundColor: '#4338ca',
+    borderRadius: 10.5,
+    paddingVertical: 10.5,
+    alignItems: 'center',
+    marginTop: 7,
+  },
+  submitBtnText: {
+    color: '#ffffff',
+    fontWeight: '600',
+  },
+});

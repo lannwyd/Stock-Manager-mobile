@@ -4,7 +4,7 @@ import { Link, useLocalSearchParams, useRouter } from 'expo-router';
 import LottieView from 'lottie-react-native';
 import { ChevronLeft, Layers, Package, Plus, Search, X } from 'lucide-react-native';
 import { useCallback, useMemo, useState } from 'react';
-import { Alert, FlatList, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, Text, TextInput, TouchableHighlight, View } from 'react-native';
+import { Alert, FlatList, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, TouchableHighlight, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 function formatMonthYear(isoDate: string) {
@@ -13,7 +13,6 @@ function formatMonthYear(isoDate: string) {
 }
 
 export default function FloorDetail() {
-
   const router = useRouter();
   const { sectionId, floorId } = useLocalSearchParams();
   const [search, setSearch] = useState('');
@@ -52,27 +51,36 @@ export default function FloorDetail() {
     );
   }, [floor, search]);
 
-  if (loading) return <SafeAreaView className="flex-1 items-center justify-center">
-    <LottieView
-      source={require('@/assets/animations/chatbot.json')}
-      autoPlay
-      loop
-      style={{ width: 200, height: 200 }}
-    />
-    <Text className={"font-bold text-xl"}>يتم التحميل ...</Text>
+  if (loading) {
+    return (
+      <SafeAreaView style={styles.centeredScreen}>
+        <LottieView
+          source={require('@/assets/animations/chatbot.json')}
+          autoPlay
+          loop
+          style={{ width: 200, height: 200 }}
+        />
+        <Text style={styles.loadingText}>يتم التحميل ...</Text>
+      </SafeAreaView>
+    );
+  }
 
-  </SafeAreaView>;
-  if (error) return <SafeAreaView className="flex-1 items-center justify-center">
-    <LottieView
-      source={require('@/assets/animations/Error.json')}
-      autoPlay
-      loop
-      style={{ width: 200, height: 200 }}
-    />
-  </SafeAreaView>;
+  if (error) {
+    return (
+      <SafeAreaView style={styles.centeredScreen}>
+        <LottieView
+          source={require('@/assets/animations/Error.json')}
+          autoPlay
+          loop
+          style={{ width: 200, height: 200 }}
+        />
+      </SafeAreaView>
+    );
+  }
+
   if (!floor) {
     return (
-      <SafeAreaView className="flex-1 items-center justify-center">
+      <SafeAreaView style={styles.centeredScreen}>
         <Text>الطابق غير موجود</Text>
       </SafeAreaView>
     );
@@ -163,26 +171,26 @@ export default function FloorDetail() {
   };
 
   return (
-    <SafeAreaView className="flex-1 bg-indigo-50 relative">
+    <SafeAreaView style={styles.container}>
       <FlatList
         data={filteredBatches}
         keyExtractor={(item) => item.id}
-        contentContainerClassName="gap-4 p-4"
+        contentContainerStyle={styles.listContent}
         refreshing={refreshing}
         onRefresh={onRefresh}
         ListHeaderComponent={
-          <View className="gap-4">
-            <View className="flex-row items-center justify-between mt-2 px-1">
-              <Text className="font-semibold text-2xl text-left">{floor.name}</Text>
-              <Pressable onPress={() => router.back()} className="p-2">
+          <View style={styles.headerWrap}>
+            <View style={styles.headerBar}>
+              <Text style={styles.headerTitle}>{floor.name}</Text>
+              <Pressable onPress={() => router.back()} style={styles.backBtn}>
                 <ChevronLeft size={28} color="#4338ca" />
               </Pressable>
             </View>
 
-            <View className="flex-row items-center bg-white w-full h-16 rounded-xl border border-slate-400 px-3">
+            <View style={styles.searchBar}>
               <Search size={20} color="#64748b" />
               <TextInput
-                className="flex-1 mr-2  h-full text-base text-slate-800 text-right"
+                style={styles.searchInput}
                 placeholder="ابحث عن دواء أو DCI..."
                 placeholderTextColor="#888"
                 value={search}
@@ -191,124 +199,121 @@ export default function FloorDetail() {
                 clearButtonMode="while-editing"
               />
               {search.length > 0 && (
-                <Pressable onPress={() => setSearch('')} hitSlop={10} className="p-1">
+                <Pressable onPress={() => setSearch('')} hitSlop={10} style={styles.clearBtn}>
                   <X size={24} color="#64748b" />
                 </Pressable>
               )}
             </View>
 
-            <View className=" flex-row gap-4">
-              <View className="flex-1 bg-white rounded-xl border border-slate-200 p-4">
+            <View style={styles.statsRow}>
+              <View style={styles.statCard}>
                 <Package size={20} color="#4338ca" />
-                <Text className="text-2xl font-bold mt-2 text-left">{totalItems}</Text>
-                <Text className="text-slate-700 text-md text-left">إجمالي الادوية</Text>
+                <Text style={styles.statValue}>{totalItems}</Text>
+                <Text style={styles.statLabel}>إجمالي الادوية</Text>
               </View>
-              <View className="flex-1 bg-white rounded-xl border border-slate-200 p-4">
+              <View style={styles.statCard}>
                 <Layers size={20} color="#4338ca" />
-                <Text className="text-2xl font-bold mt-2 text-left">{totalProducts}</Text>
-                <Text className="text-slate-700 text-md text-left">الأدوية</Text>
+                <Text style={styles.statValue}>{totalProducts}</Text>
+                <Text style={styles.statLabel}>الأدوية</Text>
               </View>
             </View>
 
-            <Text className="font-semibold text-lg mt-2 px-1">الأدوية</Text>
+            <Text style={styles.sectionTitle}>الأدوية</Text>
           </View>
         }
         ListEmptyComponent={
-          <View className="items-center py-8">
-            <Text className="text-slate-400">لا توجد ادوية مطابقة</Text>
+          <View style={styles.emptyWrap}>
+            <Text style={styles.emptyText}>لا توجد ادوية مطابقة</Text>
           </View>
         }
         renderItem={({ item }) => (
           <Link href={`/sections/${sectionId}/${floorId}/${item.id}`} asChild>
-            <Pressable className="flex-row items-center justify-between bg-white rounded-xl border border-slate-200 px-4 py-4">
-              <View className={"w-[70%]"}>
-                <Text className="text-base font-medium text-left">{item.products?.name}</Text>
-                <Text className="text-sm text-slate-500 text-left">{item.products?.dci}</Text>
-                <Text className="text-xs text-slate-700 text-left mt-0.5">{formatMonthYear(item.expiry_date)}</Text>
+            <Pressable style={styles.batchCard}>
+              <View style={styles.batchInfoCol}>
+                <Text style={styles.batchName}>{item.products?.name}</Text>
+                <Text style={styles.batchDci}>{item.products?.dci}</Text>
+                <Text style={styles.batchExpiry}>{formatMonthYear(item.expiry_date)}</Text>
               </View>
-              <View className="flex w-[30%] justify-end h-full flex-row items-center gap-4">
-                <Text className="flex-1 text-right text-slate-800">{item.quantity}   علبة</Text>
+              <View style={styles.batchQtyCol}>
+                <Text style={styles.batchQty}>{item.quantity}   علبة</Text>
                 <ChevronLeft size={32} color="#4338ca" />
               </View>
             </Pressable>
           </Link>
         )}
       />
-      <View className="absolute bottom-10 right-8 z-10">
-        <TouchableHighlight
-          onPress={openAddModal}
-          className="flex flex-col h-20 w-20 justify-center items-center bg-indigo-500 rounded-full shadow-lg"
-        >
+      <View style={styles.fabContainer}>
+        <TouchableHighlight onPress={openAddModal} style={styles.fabButton}>
           <Plus size={32} color="#FFFFFF" />
         </TouchableHighlight>
       </View>
 
       <Modal visible={addVisible} animationType="slide" transparent onRequestClose={() => setAddVisible(false)}>
-        <View className="flex-1 justify-end bg-black/40">
+        <View style={styles.modalBackdrop}>
           <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-            <ScrollView keyboardShouldPersistTaps="handled" className="bg-white rounded-t-2xl">
-              <View className="p-5 gap-4">
-                <View className="flex-row items-center justify-between">
-                  <Text className="text-lg font-bold">إضافة دواء إلى {floor.name}</Text>
+            <ScrollView keyboardShouldPersistTaps="handled" style={styles.modalSheet}>
+              <View style={styles.modalBody}>
+                <View style={styles.modalHeader}>
+                  <Text style={styles.modalTitle}>إضافة دواء إلى {floor.name}</Text>
                   <Pressable onPress={() => setAddVisible(false)}>
                     <X size={22} color="#64748b" />
                   </Pressable>
                 </View>
 
-                <View className="gap-1">
-                  <Text className="text-slate-700 text-md text-left">اسم الدواء</Text>
-                  <View className="flex-row items-center border border-slate-300 rounded-lg px-3">
+                <View style={styles.fieldWrap}>
+                  <Text style={styles.fieldLabel}>اسم الدواء</Text>
+                  <View style={styles.inputBox}>
                     <TextInput
-                      className="flex-1 py-2 text-base text-right"
+                      style={styles.textInput}
                       value={newName}
                       onChangeText={setNewName}
                     />
                     {newName.length > 0 && (
-                      <Pressable onPress={() => setNewName('')} hitSlop={10} className="p-1">
+                      <Pressable onPress={() => setNewName('')} hitSlop={10} style={styles.clearBtn}>
                         <X size={18} color="#64748b" />
                       </Pressable>
                     )}
                   </View>
                 </View>
 
-                <View className="gap-1">
-                  <Text className="text-slate-700 text-md text-left">DCI</Text>
-                  <View className="flex-row items-center border border-slate-300 rounded-lg px-3">
+                <View style={styles.fieldWrap}>
+                  <Text style={styles.fieldLabel}>DCI</Text>
+                  <View style={styles.inputBox}>
                     <TextInput
-                      className="flex-1 py-2 text-base text-right"
+                      style={styles.textInput}
                       value={newDci}
                       onChangeText={setNewDci}
                     />
                     {newDci.length > 0 && (
-                      <Pressable onPress={() => setNewDci('')} hitSlop={10} className="p-1">
+                      <Pressable onPress={() => setNewDci('')} hitSlop={10} style={styles.clearBtn}>
                         <X size={18} color="#64748b" />
                       </Pressable>
                     )}
                   </View>
                 </View>
 
-                <View className="gap-1">
-                  <Text className="text-slate-700 text-md text-left">LOT</Text>
-                  <View className="flex-row items-center border border-slate-300 rounded-lg px-3">
+                <View style={styles.fieldWrap}>
+                  <Text style={styles.fieldLabel}>LOT</Text>
+                  <View style={styles.inputBox}>
                     <TextInput
-                      className="flex-1 py-2 text-base text-right"
+                      style={styles.textInput}
                       value={newLot}
                       onChangeText={setNewLot}
                     />
                     {newLot.length > 0 && (
-                      <Pressable onPress={() => setNewLot('')} hitSlop={10} className="p-1">
+                      <Pressable onPress={() => setNewLot('')} hitSlop={10} style={styles.clearBtn}>
                         <X size={18} color="#64748b" />
                       </Pressable>
                     )}
                   </View>
                 </View>
 
-                <View className="gap-1">
-                  <Text className="text-slate-700 text-md text-left">تاريخ الانتهاء (شهر/سنة)</Text>
-                  <View className="flex-row gap-2">
-                    <View className="flex-1 flex-row items-center border border-slate-300 rounded-lg px-3">
+                <View style={styles.fieldWrap}>
+                  <Text style={styles.fieldLabel}>تاريخ الانتهاء (شهر/سنة)</Text>
+                  <View style={styles.expiryRow}>
+                    <View style={styles.expiryInputBox}>
                       <TextInput
-                        className="flex-1 py-2 text-base text-center"
+                        style={styles.expiryTextInput}
                         keyboardType="numeric"
                         maxLength={2}
                         placeholder="شهر"
@@ -316,14 +321,14 @@ export default function FloorDetail() {
                         onChangeText={setNewExpiryMonth}
                       />
                       {newExpiryMonth.length > 0 && (
-                        <Pressable onPress={() => setNewExpiryMonth('')} hitSlop={10} className="p-1">
+                        <Pressable onPress={() => setNewExpiryMonth('')} hitSlop={10} style={styles.clearBtn}>
                           <X size={18} color="#64748b" />
                         </Pressable>
                       )}
                     </View>
-                    <View className="flex-1 flex-row items-center border border-slate-300 rounded-lg px-3">
+                    <View style={styles.expiryInputBox}>
                       <TextInput
-                        className="flex-1 py-2 text-base text-center"
+                        style={styles.expiryTextInput}
                         keyboardType="numeric"
                         maxLength={4}
                         placeholder="سنة"
@@ -331,7 +336,7 @@ export default function FloorDetail() {
                         onChangeText={setNewExpiryYear}
                       />
                       {newExpiryYear.length > 0 && (
-                        <Pressable onPress={() => setNewExpiryYear('')} hitSlop={10} className="p-1">
+                        <Pressable onPress={() => setNewExpiryYear('')} hitSlop={10} style={styles.clearBtn}>
                           <X size={18} color="#64748b" />
                         </Pressable>
                       )}
@@ -339,29 +344,25 @@ export default function FloorDetail() {
                   </View>
                 </View>
 
-                <View className="gap-1">
-                  <Text className="text-slate-700 text-md text-left">الكمية</Text>
-                  <View className="flex-row items-center border border-slate-300 rounded-lg px-3">
+                <View style={styles.fieldWrap}>
+                  <Text style={styles.fieldLabel}>الكمية</Text>
+                  <View style={styles.inputBox}>
                     <TextInput
-                      className="flex-1 py-2 text-base text-right"
+                      style={styles.textInput}
                       keyboardType="numeric"
                       value={newQuantity}
                       onChangeText={setNewQuantity}
                     />
                     {newQuantity.length > 0 && (
-                      <Pressable onPress={() => setNewQuantity('')} hitSlop={10} className="p-1">
+                      <Pressable onPress={() => setNewQuantity('')} hitSlop={10} style={styles.clearBtn}>
                         <X size={18} color="#64748b" />
                       </Pressable>
                     )}
                   </View>
                 </View>
 
-                <Pressable
-                  onPress={handleAddition}
-                  disabled={submitting}
-                  className="bg-indigo-700 rounded-xl py-3 items-center mt-2"
-                >
-                  <Text className="text-white font-semibold">{submitting ? 'جارٍ الإضافة...' : 'إضافة دواء'}</Text>
+                <Pressable onPress={handleAddition} disabled={submitting} style={styles.submitBtn}>
+                  <Text style={styles.submitBtnText}>{submitting ? 'جارٍ الإضافة...' : 'إضافة دواء'}</Text>
                 </Pressable>
               </View>
             </ScrollView>
@@ -371,3 +372,238 @@ export default function FloorDetail() {
     </SafeAreaView>
   );
 }
+
+const styles = StyleSheet.create({
+  centeredScreen: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  loadingText: {
+    fontWeight: '700',
+    fontSize: 17.5,
+  },
+  container: {
+    flex: 1,
+    backgroundColor: '#eef2ff',
+    position: 'relative',
+  },
+  listContent: {
+    gap: 14,
+    padding: 14,
+  },
+  headerWrap: {
+    gap: 14,
+  },
+  headerBar: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginTop: 7,
+    paddingHorizontal: 3.5,
+  },
+  headerTitle: {
+    fontWeight: '600',
+    fontSize: 21,
+    textAlign: 'left',
+  },
+  backBtn: {
+    padding: 7,
+  },
+  searchBar: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: '#ffffff',
+    width: '100%',
+    height: 56,
+    borderRadius: 10.5,
+    borderWidth: 1,
+    borderColor: '#94a3b8',
+    paddingHorizontal: 10.5,
+  },
+  searchInput: {
+    flex: 1,
+    marginRight: 7,
+    height: '100%',
+    fontSize: 14,
+    color: '#1e293b',
+    textAlign: 'right',
+  },
+  clearBtn: {
+    padding: 3.5,
+  },
+  statsRow: {
+    flexDirection: 'row',
+    gap: 14,
+  },
+  statCard: {
+    flex: 1,
+    backgroundColor: '#ffffff',
+    borderRadius: 10.5,
+    borderWidth: 1,
+    borderColor: '#e2e8f0',
+    padding: 14,
+  },
+  statValue: {
+    fontSize: 21,
+    fontWeight: '700',
+    marginTop: 7,
+    textAlign: 'left',
+  },
+  statLabel: {
+    color: '#334155',
+    fontSize: 14,
+    textAlign: 'left',
+  },
+  sectionTitle: {
+    fontWeight: '600',
+    fontSize: 15.75,
+    marginTop: 7,
+    paddingHorizontal: 3.5,
+  },
+  emptyWrap: {
+    alignItems: 'center',
+    paddingVertical: 28,
+  },
+  emptyText: {
+    color: '#94a3b8',
+  },
+  batchCard: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    backgroundColor: '#ffffff',
+    borderRadius: 10.5,
+    borderWidth: 1,
+    borderColor: '#e2e8f0',
+    paddingHorizontal: 14,
+    paddingVertical: 14,
+  },
+  batchInfoCol: {
+    width: '70%',
+  },
+  batchName: {
+    fontSize: 14,
+    fontWeight: '500',
+    textAlign: 'left',
+  },
+  batchDci: {
+    fontSize: 12.25,
+    color: '#64748b',
+    textAlign: 'left',
+  },
+  batchExpiry: {
+    fontSize: 10.5,
+    color: '#334155',
+    textAlign: 'left',
+    marginTop: 1.75,
+  },
+  batchQtyCol: {
+    width: '30%',
+    justifyContent: 'flex-end',
+    height: '100%',
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 14,
+  },
+  batchQty: {
+    flex: 1,
+    textAlign: 'right',
+    color: '#1e293b',
+  },
+  fabContainer: {
+    position: 'absolute',
+    bottom: 35,
+    right: 28,
+    zIndex: 10,
+  },
+  fabButton: {
+    flexDirection: 'column',
+    height: 70,
+    width: 70,
+    justifyContent: 'center',
+    alignItems: 'center',
+    backgroundColor: '#6366f1',
+    borderRadius: 9999,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.15,
+    shadowRadius: 6,
+    elevation: 8,
+  },
+  modalBackdrop: {
+    flex: 1,
+    justifyContent: 'flex-end',
+    backgroundColor: 'rgba(0, 0, 0, 0.4)',
+  },
+  modalSheet: {
+    backgroundColor: '#ffffff',
+    borderTopLeftRadius: 14,
+    borderTopRightRadius: 14,
+  },
+  modalBody: {
+    padding: 17.5,
+    gap: 14,
+  },
+  modalHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+  modalTitle: {
+    fontSize: 15.75,
+    fontWeight: '700',
+  },
+  fieldWrap: {
+    gap: 3.5,
+  },
+  fieldLabel: {
+    color: '#334155',
+    fontSize: 14,
+    textAlign: 'left',
+  },
+  inputBox: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    borderWidth: 1,
+    borderColor: '#cbd5e1',
+    borderRadius: 7,
+    paddingHorizontal: 10.5,
+  },
+  textInput: {
+    flex: 1,
+    paddingVertical: 7,
+    fontSize: 14,
+    textAlign: 'right',
+  },
+  expiryRow: {
+    flexDirection: 'row',
+    gap: 7,
+  },
+  expiryInputBox: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    borderWidth: 1,
+    borderColor: '#cbd5e1',
+    borderRadius: 7,
+    paddingHorizontal: 10.5,
+  },
+  expiryTextInput: {
+    flex: 1,
+    paddingVertical: 7,
+    fontSize: 14,
+    textAlign: 'center',
+  },
+  submitBtn: {
+    backgroundColor: '#4338ca',
+    borderRadius: 10.5,
+    paddingVertical: 10.5,
+    alignItems: 'center',
+    marginTop: 7,
+  },
+  submitBtnText: {
+    color: '#ffffff',
+    fontWeight: '600',
+  },
+});
